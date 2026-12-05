@@ -1,7 +1,8 @@
-#! /bin/sh
+#!/bin/sh
+set -eu
 
 rm --force --recursive dist
-echo "Compilation artefacts cleaned. Compiling with tsc…"
+printf "Compilation artefacts cleaned. Compiling with tsc…\n"
 
 npx tsc --project tsconfig.json
-echo "Compilation finished."
+printf "Compilation finished.\n"

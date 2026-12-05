@@ -1,10 +1,13 @@
-#! /bin/sh
+#!/bin/sh
+set -eu
 
-scripts/install-manifest.sh $1
+platform="$1"
+
+scripts/install-manifest.sh "$platform"
 
 mkdir --parents pack
-rm --force pack/mark_my_search-$1.zip
-echo "Pack artefacts for $1 platform cleaned. Packing with zip…"
+rm --force "pack/mark_my_search-$platform.zip"
+printf "Pack artefacts for %s platform cleaned. Packing with zip…\n" "$platform"
 
-zip --recurse-paths pack/mark_my_search-$1.zip dist/ icons/ pages/ lib/ manifest.json
-echo "Packed for $1 platform."
+zip --recurse-paths "pack/mark_my_search-$platform.zip" dist/ icons/ pages/ lib/ manifest.json
+printf "Packed for %s platform.\n" "$platform"

@@ -1,4 +1,7 @@
-#! /bin/sh
+#!/bin/sh
+set -eu
 
-cp --remove-destination platform/$1/manifest.json .
-echo "Installed manifest for $1 platform."
+platform="$1"
+
+cp --remove-destination "platform/$platform/manifest.json" .
+printf "Installed manifest for platform '%s'.\n" "$platform"
