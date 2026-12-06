@@ -1,32 +1,25 @@
 import eslint from "@eslint/js";
+import { defineConfig } from "eslint/config"
 import tseslint from "typescript-eslint";
 
-export default [
-	...tseslint.config({
-		files: [ "**/*.ts", "**/*.mts" ],
+export default defineConfig(
+	{
+		ignores: ["dist/**/*"],
+	},
+	{
+		files: ["**/*.ts", "**/*.mts"],
+		languageOptions: {
+			parserOptions: {
+				projectService: true,
+				tsconfigRootDir: import.meta.dirname,
+			},
+		},
 		extends: [
 			eslint.configs.recommended,
 			...tseslint.configs.recommendedTypeChecked,
 			...tseslint.configs.stylisticTypeChecked,
-			{
-				languageOptions: {
-					parserOptions: {
-						projectService: true,
-						tsconfigRootDir: import.meta.dirname,
-					},
-				},
-			},
 		],
-	}),
-	{
-		files: [ "**/*.ts", "**/*.mts" ],
-		plugins: {
-			tseslint: tseslint.plugin,
-		},
 		rules: {
-			"indent": [ "error", "tab" ],
-			"semi": [ "error", "always" ],
-			"linebreak-style": [ "error", "unix" ],
 			//"no-cond-assign": "off",
 			"@typescript-eslint/array-type": [ "error", { default: "generic" } ],
 			"@typescript-eslint/no-empty-object-type": [ "error", { allowInterfaces: "always" } ],
@@ -43,7 +36,4 @@ export default [
 			"@typescript-eslint/consistent-type-definitions": "off",
 		},
 	},
-	{
-		ignores: [ "dist/**/*" ],
-	},
-];
+);
