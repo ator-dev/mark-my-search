@@ -6,14 +6,14 @@
 
 import type { AbstractStylesheet } from "/dist/modules/stylesheet.d.mjs";
 
-class StyleManager<Variables extends { [K in string]: string | number }> {
+class StyleManager<Variables extends Record<string, string | number>> {
 	#stylesheet: AbstractStylesheet;
 	#variables: {
 		selector: string,
 		values: Variables,
 		stylesheet: AbstractStylesheet,
 	} | null = null;
-	
+
 	constructor (
 		stylesheet: AbstractStylesheet,
 		variables?: { selector: string, defaults: Variables, stylesheet: AbstractStylesheet },

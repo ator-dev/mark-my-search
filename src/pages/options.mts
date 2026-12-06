@@ -4,7 +4,6 @@
  * Licensed under the EUPL-1.2-or-later.
  */
 
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 //import { isWindowInFrame } from "/dist/modules/page/build.mjs";
 import type {
 	StoreImmediate, StoreList, StoreListInterface, ConfigValues, ConfigKey,
@@ -307,11 +306,11 @@ label[for]:hover
 					valuesCurrent[optionKey][preferenceKey] = valueEntered;
 				});
 				if (optionInfo.special) {
-					const preferenceKey = optionInfo.special.preferenceKey;
+					const preferenceKey = optionInfo.special.preferenceKey as string;
 					const inputs: Array<HTMLInputElement> = Array.from(document.querySelectorAll(
 						`.${OptionClass.PREFERENCE_INPUT}[data-key="${optionKey}-${preferenceKey}"]`
 					));
-					const object = config[optionKey][preferenceKey] as Record<string, unknown>;
+					const object = (config as Record<string, Record<string, unknown>>)[optionKey][preferenceKey] as Record<string, unknown>;
 					for (const input of inputs) {
 						const key = input.dataset.objectKey;
 						if (!key) {

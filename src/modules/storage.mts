@@ -533,7 +533,7 @@ type ConfigPartial<ConfigK extends ConfigKey, KeyObject extends ConfigKeyObject<
 
 type ConfigTypesPartial<ConfigK extends ConfigKey, KeyObject extends ConfigKeyObject<ConfigK>> = {
 	[C in ConfigK]: KeyObject[C] extends Array<infer GroupK extends keyof ConfigValues[C]>
-		? {[G in GroupK]: StoreType}
+		? Record<GroupK, StoreType>
 		: (KeyObject[C] extends true ? Record<keyof ConfigValues[C], StoreType> : never)
 }
 
@@ -542,7 +542,6 @@ abstract class Config {
 		const storageAreaValues: Record<StorageAreaName, Record<string, unknown>> = { local: {}, sync: {} };
 		for (const [ configKey, group ] of Object.entries(config)) {
 			for (const [ groupKey, value ] of Object.entries(group)) {
-				// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
 				const valueSchema = (configSchema as Record<string, Record<string, Store<ConfigContext.SCHEMA>>>)[configKey][groupKey];
 				const storageValues = valueSchema.sync ? storageAreaValues.sync : storageAreaValues.local;
 				const key = configKey + "." + groupKey;
@@ -575,7 +574,6 @@ abstract class Config {
 		for (const [ configKey, groupInfo ] of keyObjectEntries) {
 			const groupKeys = typeof groupInfo === "object" ? groupInfo : Object.keys(configSchema[configKey]);
 			for (const groupKey of groupKeys) {
-				// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 				const valueSchema = (configSchema as Record<string, Record<string, Store<ConfigContext.SCHEMA>>>)[configKey][groupKey];
 				const storageKeys = valueSchema.sync ? storageAreaKeys.sync : storageAreaKeys.local;
 				storageKeys.push(configKey + "." + groupKey);
@@ -597,7 +595,6 @@ abstract class Config {
 			for (const [ configKey, groupInfo ] of keyObjectEntries) {
 				const groupKeys = typeof groupInfo === "object" ? Object.keys(groupInfo) : Object.keys(configSchema[configKey]);
 				for (const groupKey of groupKeys) {
-					// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 					const valueSchema = (configSchema as Record<string, Record<string, Store<ConfigContext.SCHEMA>>>)[configKey][groupKey];
 					storageAreaKeys[valueSchema.sync ? "sync" : "local"].push(configKey + "." + groupKey);
 				}
@@ -618,7 +615,6 @@ abstract class Config {
 					pendingCount++;
 					(config[configKey] as unknown) ??= {} as StoreGroup;
 					const key = configKey + "." + groupKey;
-					// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 					const valueSchema = (configSchema as Record<string, Record<string, Store<ConfigContext.SCHEMA>>>)[configKey][groupKey];
 					const value = (await (valueSchema.sync ? storageAreaPromises.sync : storageAreaPromises.local))[key];
 					switch (valueSchema.type) {
@@ -661,7 +657,6 @@ abstract class Config {
 			(config[configKey] as unknown) = {} as StoreGroup;
 			const groupKeys = typeof groupInfo === "object" ? Object.keys(groupInfo) : Object.keys(configSchema[configKey]);
 			for (const groupKey of groupKeys) {
-				// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 				const valueSchema = (configSchema as Record<string, Record<string, Store<ConfigContext.SCHEMA>>>)[configKey][groupKey];
 				switch (valueSchema.type) {
 				case StoreType.IMMEDIATE: {
@@ -683,7 +678,6 @@ abstract class Config {
 			(configTypes[configKey] as unknown) = {} as StoreGroup;
 			const groupKeys = typeof groupInfo === "object" ? Object.keys(groupInfo) : Object.keys(configSchema[configKey]);
 			for (const groupKey of groupKeys) {
-				// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 				const valueSchema = (configSchema as Record<string, Record<string, Store<ConfigContext.SCHEMA>>>)[configKey][groupKey];
 				(configTypes as Record<string, Record<string, StoreType>>)[configKey][groupKey] = valueSchema.type;
 			}
@@ -746,7 +740,6 @@ const migrations: Record<number, Record<number, (storage: StorageObject, areaNam
 						paintUseExperimental: boolean
 					}>
 					config.highlightLook ??= {};
-					// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
 					config.highlightLook.hues = oldHighlightMethodConfig.hues;
 					config.highlighter ??= {};
 					config.highlighter.engine = oldHighlightMethodConfig.paintReplaceByClassic !== false ? "ELEMENT" : "PAINT";
@@ -764,11 +757,9 @@ const migrations: Record<number, Record<number, (storage: StorageObject, areaNam
 					}>
 					config.autoFindOptions ??= {};
 					const searchParams = Config.getDefault({ autoFindOptions: { searchParams: true } }).autoFindOptions.searchParams;
-					// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
 					searchParams.setList(oldAutoFindOptionsConfig.searchParams ?? []);
 					config.autoFindOptions.searchParams = searchParams;
 					const stoplist = Config.getDefault({ autoFindOptions: { stoplist: true } }).autoFindOptions.stoplist;
-					// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
 					stoplist.setList(oldAutoFindOptionsConfig.stoplist ?? []);
 					config.autoFindOptions.stoplist = stoplist;
 				}

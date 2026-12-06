@@ -17,7 +17,7 @@ class TermWalker implements AbstractTermWalker {
 	readonly #termTokens: TermTokens;
 
 	readonly #styleManager = new StyleManager(new HTMLStylesheet(document.head));
-	
+
 	constructor (termTokens: TermTokens) {
 		this.#termTokens = termTokens;
 		this.#styleManager.setStyle(Styles.mainCSS);
@@ -92,7 +92,7 @@ class TermWalker implements AbstractTermWalker {
 					: NodeFilter.FILTER_SKIP
 			),
 		);
-		walker.currentNode = selectionFocus ? selectionFocus : document.body;
+		walker.currentNode = selectionFocus ?? document.body;
 		const { elementSelected, container } = this.selectNextElement(reverse, walker, walkSelectionFocusContainer);
 		if (!elementSelected || !container) {
 			return null;
@@ -211,9 +211,7 @@ class TermWalker implements AbstractTermWalker {
 				? null
 				: document.activeElement
 			: null;
-		const nodeCurrent = nodeStart ?? (nodeSelected
-			? nodeSelected
-			: nodeFocused ?? nodeBegin);
+		const nodeCurrent = nodeStart ?? nodeSelected ?? nodeFocused ?? nodeBegin;
 		if (document.activeElement instanceof HTMLElement) {
 			document.activeElement.blur();
 		}

@@ -12,7 +12,7 @@ const loadTheme = (theme: string) => {
 };
 
 chrome.storage.local.get("theme_temporary").then(local => {
-	if ("theme_temporary" in local) {
+	if ("theme_temporary" in local && typeof local.theme_temporary === "string") {
 		loadTheme(local.theme_temporary);
 	}
 });
@@ -31,8 +31,8 @@ addEventListener("input", event => {
 		}
 	} else if (input instanceof HTMLElement && input.closest(".setting-color-range-container")) {
 		const container = input.closest<HTMLElement>(".setting-color-range-container")!;
-		const numberInput = container.querySelector("input[type='number']") as HTMLInputElement;
-		const rangeInput = container.querySelector("input[type='range']") as HTMLInputElement;
+		const numberInput = container.querySelector("input[type='number']")! as HTMLInputElement;
+		const rangeInput = container.querySelector("input[type='range']")! as HTMLInputElement;
 		if (input === numberInput) {
 			rangeInput.value = numberInput.value;
 		} else if (input === rangeInput) {
@@ -58,7 +58,7 @@ addEventListener("click", event => {
 const settingElementAdderClicked = (button: HTMLButtonElement) => {
 	const elementAdder = button.closest<HTMLElement>(".setting-element-adder")!;
 	const list = elementAdder.previousElementSibling as HTMLElement;
-	const prototype = list.querySelector(".setting-element-prototype") as HTMLElement;
+	const prototype = list.querySelector(".setting-element-prototype")! as HTMLElement;
 	const element = prototype.cloneNode(true) as HTMLElement;
 	element.classList.remove("setting-element-prototype");
 	delete element.dataset.template;
