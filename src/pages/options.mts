@@ -105,9 +105,9 @@ body
 .${OptionClass.TOOLBAR} *
 	{ padding: 4px; }
 .${OptionClass.SAVE_BUTTON}[data-modification-count]::after
-	{ content: "Save Changes: " attr(data-modification-count); }
+	{ content: "Save changes: " attr(data-modification-count); }
 .${OptionClass.SAVE_BUTTON}:disabled::after
-	{ content: "No Unsaved Changes"; }
+	{ content: "No unsaved changes"; }
 body.${OptionClass.SAVE_PENDING} .${OptionClass.SAVE_BUTTON}::after
 	{ content: "Saving..."; }
 .${OptionClass.DISCARD_BUTTON}
@@ -115,11 +115,11 @@ body.${OptionClass.SAVE_PENDING} .${OptionClass.SAVE_BUTTON}::after
 .${OptionClass.DISCARD_BUTTON}:disabled
 	{ display: none; }
 .${OptionClass.DISCARD_BUTTON}::after
-	{ content: "Discard Changes"; }
+	{ content: "Discard changes"; }
 .${OptionClass.REVERT_ALL_BUTTON}
 	{ position: absolute; right: 0; }
 .${OptionClass.REVERT_ALL_BUTTON}::after
-	{ content: "Reset All"; }
+	{ content: "Reset all"; }
 .${OptionClass.OPTION_SECTION}, .${OptionClass.TOOLBAR} *
 	{ border-radius: 6px; }
 .${OptionClass.OPTION_SECTION}
