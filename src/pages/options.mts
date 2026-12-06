@@ -18,17 +18,19 @@ const isWindowInFrame = () => (
 
 type OptionsInfo = Array<{
 	label: string
-	options: Partial<{[ConfigK in ConfigKey]: {
-		label: string
-		preferences?: Partial<{[GroupK in keyof ConfigValues[ConfigK]]: Preference}>
-		special?: {
-			preferenceKey: keyof ConfigValues[ConfigK]
-			preferences: Record<string, Preference>
-		}
-	}}>
+	options: Partial<{[ConfigK in ConfigKey]: Option<ConfigK> }>
 }>
 
-interface Preference {
+type Option<ConfigK extends ConfigKey> = {
+	label: string
+	preferences?: Partial<{[GroupK in keyof ConfigValues[ConfigK]]: Preference}>
+	special?: {
+		preferenceKey: keyof ConfigValues[ConfigK]
+		preferences: Record<string, Preference>
+	}
+}
+
+type Preference = {
 	label: string
 	tooltip?: string
 	type: PreferenceType
@@ -236,7 +238,7 @@ label[for]:hover
 			}
 			toolbarsUpdate();
 		};
-		const valuesCurrent = {};
+		const valuesCurrent: Record<string, Record<string, unknown>> = {};
 		// Collect all values from inputs and commit them to storage on user form submission.
 		form.addEventListener("submit", async event => {
 			event.preventDefault();
@@ -253,9 +255,9 @@ label[for]:hover
 			});
 			const configToUnset: Record<string, Array<string>> = {};
 			// TODO remove code duplication using function
-			for (const [ optionKey, optionInfo ] of Object.entries(tabInfo.options)) {
+			for (const [ optionKey, optionInfo ] of Object.entries(tabInfo.options) as Array<[ ConfigKey, Option<ConfigKey> ]>) {
 				const preferences = optionInfo.preferences ?? {};
-				Object.entries(preferences).forEach(([ preferenceKey, preferenceInfo ]) => {
+				(Object.entries(preferences) as Array<[ string, Preference ]>).forEach(([ preferenceKey, preferenceInfo ]) => {
 					const input: HTMLInputElement | null = document.querySelector(
 						`.${OptionClass.PREFERENCE_INPUT}[data-key="${optionKey}-${preferenceKey}"]`
 					);
@@ -286,7 +288,7 @@ label[for]:hover
 								return valueEnteredString.split(",").map(item => Number(item));
 							}
 						})();
-						config[optionKey][preferenceKey] = configValue;
+						(config as Record<string, Record<string, unknown>>)[optionKey][preferenceKey] = configValue;
 						if (configValue === Config.getDefault({ [optionKey]: { [preferenceKey]: true } })[optionKey][preferenceKey]) {
 							configToUnset[optionKey] ??= [];
 							configToUnset[optionKey].push(preferenceKey);
@@ -299,7 +301,7 @@ label[for]:hover
 						const storeList = Config.getDefault({ [optionKey]: { [preferenceKey]: true } }
 						)[optionKey][preferenceKey] as StoreListInterface<unknown>;
 						storeList.setList(list);
-						config[optionKey][preferenceKey] = storeList;
+						(config as Record<string, Record<string, unknown>>)[optionKey][preferenceKey] = storeList;
 						break;
 					}}
 					valuesCurrent[optionKey][preferenceKey] = valueEntered;
@@ -338,7 +340,7 @@ label[for]:hover
 			matchModeDefaults: true,
 		});
 		// Construct and insert option elements from the option details.
-		for (const [ optionKey, optionInfo ] of Object.entries(tabInfo.options)) {
+		for (const [ optionKey, optionInfo ] of Object.entries(tabInfo.options) as Array<[ ConfigKey, Option<ConfigKey> ]>) {
 			valuesCurrent[optionKey] = {};
 			const section = document.createElement("div");
 			section.classList.add(OptionClass.OPTION_SECTION);
@@ -443,11 +445,24 @@ label[for]:hover
 					preferenceLabel.classList.add(OptionClass.ERRONEOUS);
 					inputElement.disabled = true;
 				} else {
-					const valueKey: "checked" | "value" = type === PreferenceType.BOOLEAN ? "checked" : "value";
-					inputElement[valueKey] = value;
-					setValueCurrent(inputElement[valueKey]);
+					const getInputElementValue = (): unknown => {
+						if (type === PreferenceType.BOOLEAN && inputElement instanceof HTMLInputElement) {
+							return inputElement.checked;
+						} else {
+							return inputElement.value;
+						}
+					};
+					const setInputElementValue = (value: unknown) => {
+						if (type === PreferenceType.BOOLEAN && inputElement instanceof HTMLInputElement) {
+							inputElement.checked = value as boolean;
+						} else {
+							inputElement.value = value as string;
+						}
+					};
+					setInputElementValue(value);
+					setValueCurrent(getInputElementValue());
 					const previewRow = document.createElement("div");
-					let previewElement = getPreviewElement && getPreviewElement(inputElement[valueKey]);
+					let previewElement = getPreviewElement && getPreviewElement(getInputElementValue());
 					if (previewElement) {
 						const label = document.createElement("label");
 						label.classList.add(OptionClass.PREFERENCE_CELL_LABEL);
@@ -460,28 +475,28 @@ label[for]:hover
 					const rowUpdateClasses = () => {
 						rowContainer.classList.toggle(
 							OptionClass.MODIFIED,
-							inputElement[valueKey] !== getValueCurrent(),
+							getInputElementValue() !== getValueCurrent(),
 						);
 						rowContainer.classList.toggle(
 							OptionClass.IS_DEFAULT,
-							inputElement[valueKey] === valueDefault,
+							getInputElementValue() === valueDefault,
 						);
 						toolbarsUpdate();
 						if (previewElement) {
 							previewRow.removeChild(previewElement);
 						}
-						previewElement = getPreviewElement && getPreviewElement(inputElement[valueKey]);
+						previewElement = getPreviewElement && getPreviewElement(getInputElementValue());
 						if (previewElement) {
 							previewRow.appendChild(previewElement);
 						}
 					};
 					inputElement.addEventListener("input", rowUpdateClasses);
 					const discard = () => {
-						inputElement[valueKey] = getValueCurrent();
+						setInputElementValue(getValueCurrent());
 						rowUpdateClasses();
 					};
 					const revert = () => {
-						inputElement[valueKey] = valueDefault;
+						setInputElementValue(valueDefault);
 						rowUpdateClasses();
 					};
 					revertButton.addEventListener("click", () => {
@@ -493,7 +508,7 @@ label[for]:hover
 					revertFns.push(revert);
 				}
 			};
-			for (const [ preferenceKey, preferenceInfo ] of Object.entries(preferences)) {
+			for (const [ preferenceKey, preferenceInfo ] of Object.entries(preferences) as Array<[ string, Preference ]>) {
 				createRow(
 					preferenceInfo.label,
 					preferenceInfo.tooltip ?? "",
@@ -507,7 +522,7 @@ label[for]:hover
 					() => valuesCurrent[optionKey][preferenceKey],
 					Config.getDefault({ [optionKey]: { [preferenceKey]: true } })[optionKey][preferenceKey],
 					Config.getType({ [optionKey]: { [preferenceKey]: true } })[optionKey][preferenceKey] as StoreType,
-					() => config[optionKey][preferenceKey],
+					() => (config as Record<string, Record<string, unknown>>)[optionKey][preferenceKey],
 				);
 			}
 			//if (optionInfo.special) {

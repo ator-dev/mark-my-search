@@ -53,7 +53,7 @@ class TermReplaceControl implements TermAbstractControl {
 		this.#highlighter = highlighter;
 		this.#term = termParameter;
 		this.#optionList = new TermOptionList(
-			(matchType: string, checked: boolean) => {
+			(matchType: keyof MatchMode, checked: boolean) => {
 				const matchMode: MatchMode = Object.assign({}, this.#term.matchMode);
 				matchMode[matchType] = checked;
 				const idx = toolbarInterface.getTermControlIndex(this);
@@ -164,7 +164,7 @@ class TermReplaceControl implements TermAbstractControl {
 	/**
 	 * Executes the change indicated by the current input text of the control.
 	 * Operates by sending a background message to this effect provided that the text was altered.
-	 * @param inputValue 
+	 * @param inputValue
 	 */
 	commit (inputValue?: string) {
 		inputValue ??= this.#input.getValue();
@@ -196,7 +196,7 @@ class TermReplaceControl implements TermAbstractControl {
 
 	/**
 	 * Updates the tooltip of the control to reflect current highlighting and keyboard command information.
-	 * @param commands 
+	 * @param commands
 	 */
 	updateTooltip (commands: BrowserCommands) {
 		const index = this.#toolbarInterface.getTermControlIndex(this);

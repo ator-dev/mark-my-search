@@ -543,7 +543,7 @@ abstract class Config {
 		for (const [ configKey, group ] of Object.entries(config)) {
 			for (const [ groupKey, value ] of Object.entries(group)) {
 				// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
-				const valueSchema: Store<ConfigContext.SCHEMA> = configSchema[configKey][groupKey];
+				const valueSchema = (configSchema as Record<string, Record<string, Store<ConfigContext.SCHEMA>>>)[configKey][groupKey];
 				const storageValues = valueSchema.sync ? storageAreaValues.sync : storageAreaValues.local;
 				const key = configKey + "." + groupKey;
 				switch (valueSchema.type) {
@@ -576,7 +576,7 @@ abstract class Config {
 			const groupKeys = typeof groupInfo === "object" ? groupInfo : Object.keys(configSchema[configKey]);
 			for (const groupKey of groupKeys) {
 				// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-				const valueSchema: Store<ConfigContext.SCHEMA> = configSchema[configKey][groupKey];
+				const valueSchema = (configSchema as Record<string, Record<string, Store<ConfigContext.SCHEMA>>>)[configKey][groupKey];
 				const storageKeys = valueSchema.sync ? storageAreaKeys.sync : storageAreaKeys.local;
 				storageKeys.push(configKey + "." + groupKey);
 			}
@@ -598,7 +598,7 @@ abstract class Config {
 				const groupKeys = typeof groupInfo === "object" ? Object.keys(groupInfo) : Object.keys(configSchema[configKey]);
 				for (const groupKey of groupKeys) {
 					// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-					const valueSchema: Store<ConfigContext.SCHEMA> = configSchema[configKey][groupKey];
+					const valueSchema = (configSchema as Record<string, Record<string, Store<ConfigContext.SCHEMA>>>)[configKey][groupKey];
 					storageAreaKeys[valueSchema.sync ? "sync" : "local"].push(configKey + "." + groupKey);
 				}
 			}
@@ -619,7 +619,7 @@ abstract class Config {
 					(config[configKey] as unknown) ??= {} as StoreGroup;
 					const key = configKey + "." + groupKey;
 					// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-					const valueSchema: Store<ConfigContext.SCHEMA> = configSchema[configKey][groupKey];
+					const valueSchema = (configSchema as Record<string, Record<string, Store<ConfigContext.SCHEMA>>>)[configKey][groupKey];
 					const value = (await (valueSchema.sync ? storageAreaPromises.sync : storageAreaPromises.local))[key];
 					switch (valueSchema.type) {
 					case StoreType.IMMEDIATE: {
@@ -627,9 +627,9 @@ abstract class Config {
 							&& assert(typeof value === typeof valueSchema.defaultValue,
 								"config key returning default value", "value has wrong type", { key, value })
 						) {
-							(config[configKey][groupKey] as StoreImmediate<unknown>) = value as StoreImmediate<unknown>;
+							(config[configKey] as Record<string, StoreImmediate<unknown>>)[groupKey] = value as StoreImmediate<unknown>;
 						} else {
-							(config[configKey][groupKey] as StoreImmediate<unknown>) = valueSchema.defaultValue;
+							(config[configKey] as Record<string, StoreImmediate<unknown>>)[groupKey] = valueSchema.defaultValue;
 						}
 						break;
 					} case StoreType.LIST: {
@@ -637,13 +637,13 @@ abstract class Config {
 							&& assert(typeof value === "object" && (value as StoreList<unknown>).userList,
 								"config key returning default value", "list value has poor shape", { key, value })
 						) {
-							(config[configKey][groupKey] as StoreList<unknown>) = new StoreListInterface(
+							(config[configKey] as Record<string, StoreList<unknown>>)[groupKey] = new StoreListInterface(
 								valueSchema.baseList,
 								(value as StoreList<unknown>).userList,
 								((value as StoreList<unknown>).baseExcludeAll || (value as StoreList<unknown>).baseExcludeList) ?? [],
 							);
 						} else {
-							(config[configKey][groupKey] as StoreList<unknown>) = new StoreListInterface(valueSchema.baseList);
+							(config[configKey] as Record<string, StoreList<unknown>>)[groupKey] = new StoreListInterface(valueSchema.baseList);
 						}
 						break;
 					}}
@@ -662,13 +662,13 @@ abstract class Config {
 			const groupKeys = typeof groupInfo === "object" ? Object.keys(groupInfo) : Object.keys(configSchema[configKey]);
 			for (const groupKey of groupKeys) {
 				// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-				const valueSchema: Store<ConfigContext.SCHEMA> = configSchema[configKey][groupKey];
+				const valueSchema = (configSchema as Record<string, Record<string, Store<ConfigContext.SCHEMA>>>)[configKey][groupKey];
 				switch (valueSchema.type) {
 				case StoreType.IMMEDIATE: {
-					(config[configKey][groupKey] as StoreImmediate<unknown>) = valueSchema.defaultValue;
+					(config[configKey] as Record<string, StoreImmediate<unknown>>)[groupKey] = valueSchema.defaultValue;
 					break;
 				} case StoreType.LIST: {
-					(config[configKey][groupKey] as StoreList<unknown>) = new StoreListInterface(valueSchema.baseList);
+					(config[configKey] as Record<string, StoreList<unknown>>)[groupKey] = new StoreListInterface(valueSchema.baseList);
 					break;
 				}}
 			}
@@ -684,8 +684,8 @@ abstract class Config {
 			const groupKeys = typeof groupInfo === "object" ? Object.keys(groupInfo) : Object.keys(configSchema[configKey]);
 			for (const groupKey of groupKeys) {
 				// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-				const valueSchema: Store<ConfigContext.SCHEMA> = configSchema[configKey][groupKey];
-				configTypes[configKey][groupKey] = valueSchema.type;
+				const valueSchema = (configSchema as Record<string, Record<string, Store<ConfigContext.SCHEMA>>>)[configKey][groupKey];
+				(configTypes as Record<string, Record<string, StoreType>>)[configKey][groupKey] = valueSchema.type;
 			}
 		}
 		return configTypes;
@@ -740,27 +740,36 @@ const migrations: Record<number, Record<number, (storage: StorageObject, areaNam
 				return config;
 			} case "sync": {
 				if (old.highlightMethod && typeof old.highlightMethod === "object") {
+					const oldHighlightMethodConfig = old.highlightMethod as Partial<{
+						hues: Array<number>
+						paintReplaceByClassic: boolean
+						paintUseExperimental: boolean
+					}>
 					config.highlightLook ??= {};
 					// eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-					config.highlightLook.hues = old.highlightMethod["hues"];
+					config.highlightLook.hues = oldHighlightMethodConfig.hues;
 					config.highlighter ??= {};
-					config.highlighter.engine = old.highlightMethod["paintReplaceByClassic"] !== false ? "ELEMENT" : "PAINT";
+					config.highlighter.engine = oldHighlightMethodConfig.paintReplaceByClassic !== false ? "ELEMENT" : "PAINT";
 					config.highlighter.paintEngine = {
-						method: old.highlightMethod["paintUseExperimental"] === true
+						method: oldHighlightMethodConfig.paintUseExperimental === true
 							? (globalThis.browser ? "element" : "paint")
 							: "url",
 					};
 				}
 				config.urlFilters = old.urlFilters as Partial<ConfigURLFilters>;
 				if (old.autoFindOptions && typeof old.autoFindOptions === "object") {
+					const oldAutoFindOptionsConfig = old.autoFindOptions as Partial<{
+						searchParams: Array<string>
+						stoplist: Array<string>
+					}>
 					config.autoFindOptions ??= {};
 					const searchParams = Config.getDefault({ autoFindOptions: { searchParams: true } }).autoFindOptions.searchParams;
 					// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-					searchParams.setList(old.autoFindOptions["searchParams"] ?? []);
+					searchParams.setList(oldAutoFindOptionsConfig.searchParams ?? []);
 					config.autoFindOptions.searchParams = searchParams;
 					const stoplist = Config.getDefault({ autoFindOptions: { stoplist: true } }).autoFindOptions.stoplist;
 					// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-					stoplist.setList(old.autoFindOptions["stoplist"] ?? []);
+					stoplist.setList(oldAutoFindOptionsConfig.stoplist ?? []);
 					config.autoFindOptions.stoplist = stoplist;
 				}
 				if (old.matchModeDefaults) {

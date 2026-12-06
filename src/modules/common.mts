@@ -98,11 +98,11 @@ class HighlightingCompatibility {
 		this.paintEngineMethods = {
 			paint: !!globalThis.CSS?.paintWorklet,
 			// `element()` might be defined anyway, could have false negatives.
-			element: (!!globalThis.document && !!globalThis.document["mozSetImageElement"]),
+			element: (!!globalThis.document && "mozSetImageElement" in globalThis.document),
 			url: true,
 		};
 	}
-	
+
 	engineToUse (preference: Engine) {
 		return this.engines[preference] ? preference : this.engineFallback;
 	}

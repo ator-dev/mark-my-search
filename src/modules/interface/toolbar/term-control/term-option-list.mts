@@ -21,7 +21,7 @@ class TermOptionList {
 	readonly #checkboxes: Array<HTMLInputElement> = [];
 
 	#matchMode: MatchMode;
-	
+
 	/**
 	 * Creates a menu structure containing clickable elements to individually toggle the matching options for the term.
 	 * @param controlsInfo Details of controls being inserted.
@@ -29,7 +29,7 @@ class TermOptionList {
 	 * @returns The resulting menu element.
 	 */
 	constructor (
-		onActivated: (matchType: string, checked: boolean) => void,
+		onActivated: (matchType: keyof MatchMode, checked: boolean) => void,
 		matchMode: Readonly<MatchMode>,
 		controlsInfo: ControlsInfo,
 		controlInterface: TermControlOptionListInterface,
@@ -236,7 +236,7 @@ class TermOptionList {
 	createOption (
 		matchType: keyof MatchMode,
 		text: string,
-		onActivated: (matchType: string, checked: boolean) => void,
+		onActivated: (matchType: keyof MatchMode, checked: boolean) => void,
 	) {
 		const option = document.createElement("label");
 		option.classList.add(EleClass.OPTION, getMatchModeOptionClass(matchType));
@@ -303,7 +303,7 @@ class TermOptionList {
 	close () {
 		this.#controlInterface.classListToggle(EleClass.MENU_OPEN, false);
 	}
-	
+
 	isOpen (): boolean {
 		return this.#controlInterface.classListContains(EleClass.MENU_OPEN);
 	}

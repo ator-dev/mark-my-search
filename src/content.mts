@@ -145,9 +145,10 @@ export const handleMessage = await (async () => {
 			highlighter.applyEngine();
 		}
 		if (config.barControlsShown) {
-			for (const [ controlName, shown ] of Object.entries(config.barControlsShown)) {
-				controlsInfo.barControlsShown[controlName] = shown;
-			}
+			controlsInfo.barControlsShown = Object.fromEntries(
+				(Object.keys(controlsInfo.barControlsShown) as Array<keyof ConfigValues["barControlsShown"]>)
+					.map(controlName => [ controlName, config.barControlsShown[controlName] ?? config.barControlsShown[controlName] ])
+			) as ConfigValues["barControlsShown"];
 			const toolbar = toolbarBox.get();
 			if (toolbar) {
 				for (const controlName of Object.keys(config.barControlsShown) as Array<ControlButtonName>) {
@@ -156,17 +157,19 @@ export const handleMessage = await (async () => {
 			}
 		}
 		if (config.barLook) {
-			for (const [ key, value ] of Object.entries(config.barLook)) {
-				controlsInfo.barLook[key] = value;
-			}
+			controlsInfo.barLook = Object.fromEntries(
+				(Object.keys(controlsInfo.barLook) as Array<keyof ConfigValues["barLook"]>)
+					.map(key => [ key, config.barLook[key] ?? config.barLook[key] ])
+			) as ConfigValues["barLook"];
 		}
 		if (config.highlightLook?.hues) {
 			hues = [ ...config.highlightLook.hues ];
 		}
 		if (config.matchModeDefaults) {
-			for (const [ option, on ] of Object.entries(config.matchModeDefaults)) {
-				controlsInfo.matchMode[option] = on;
-			}
+			controlsInfo.matchMode = Object.fromEntries(
+				(Object.keys(controlsInfo.matchMode) as Array<keyof ConfigValues["matchModeDefaults"]>)
+					.map(option => [ option, config.matchModeDefaults[option] ?? config.matchModeDefaults[option] ])
+			) as ConfigValues["matchModeDefaults"];
 		}
 	};
 	const handleRequestMessage = (message: Message.TabRequest, sendResponse: (response: Message.TabResponse) => void) => {

@@ -179,7 +179,7 @@ export const sendProblemReport = async (userMessage = "", formFields: Array<Form
 	const phrases = bank.researchRecords[tab.id!]
 		? bank.researchRecords[tab.id!].terms.map((term: MatchTerm) => term.phrase).join(" ∣ ")
 		: "";
-	const message = {
+	const message: Record<string, unknown> = {
 		addon_version: Manifest.getVersion(),
 		url: tab.url,
 		phrases,
@@ -216,8 +216,8 @@ export const forInput = (input: HTMLInputElement, getText: (() => Promise<string
 	input.addEventListener("focus", () => {
 		input.value = "";
 	});
-	const useMacKeys = navigator["userAgentData"]
-		? (navigator["userAgentData"] as { platform: string }).platform === "macOS"
+	const useMacKeys = "userAgentData" in navigator
+		? (navigator as Navigator & { userAgentData: { platform: string } }).userAgentData.platform === "macOS"
 		: navigator.platform.toLowerCase().includes("mac");
 	const getKeyName = (keyLetter: string) => (Object.entries({
 		" ": "Space",
@@ -264,13 +264,14 @@ export const forInput = (input: HTMLInputElement, getText: (() => Promise<string
 		meta: false,
 		shift: false,
 	};
+	type ModifierKey = keyof typeof modifiers
 	const modifiersUpdate = (event: KeyboardEvent) => {
-		Object.keys(modifiers).forEach(mod => {
+		(Object.keys(modifiers) as Array<ModifierKey>).forEach(mod => {
 			modifiers[mod] = event[`${mod}Key`] as boolean;
 		});
 	};
 	const inputUpdate = () => {
-		const modifierPart = Object.keys(modifiers).filter(mod => modifiers[mod])
+		const modifierPart = (Object.keys(modifiers) as Array<ModifierKey>).filter(mod => modifiers[mod])
 			.map(mod => getModifierName(mod)).join("+");
 		const keyPart = getKeyName(key);
 		input.value = modifierPart + (modifierPart ? "+" : "") + keyPart;
@@ -296,7 +297,7 @@ export const forInput = (input: HTMLInputElement, getText: (() => Promise<string
 					setFloatingText("Invalid letter");
 				} else if (input.value.startsWith("Shift+") || !modifierPart && keyPart) {
 					setFloatingText("Include Ctrl or Alt");
-				} else if (Object.keys(modifiers).filter(mod => modifiers[mod]).length > 2) {
+				} else if ((Object.keys(modifiers) as Array<ModifierKey>).filter(mod => modifiers[mod]).length > 2) {
 					setFloatingText("No more than 2 modifiers");
 				} else if (input.value.endsWith("+")) {
 					setFloatingText("Type a letter");
@@ -385,7 +386,7 @@ export const forInput = (input: HTMLInputElement, getText: (() => Promise<string
 	});
 	input.addEventListener("focusout", async () => {
 		key = "";
-		Object.keys(modifiers).forEach(mod => {
+		(Object.keys(modifiers) as Array<ModifierKey>).forEach(mod => {
 			modifiers[mod] = false;
 		});
 		if (getText) {
@@ -425,10 +426,10 @@ export const pageThemeUpdate = async () => {
 };
 
 /**
- * 
- * @param panelsInfo 
- * @param additionalStyleText 
- * @param shiftModifierIsRequired 
+ *
+ * @param panelsInfo
+ * @param additionalStyleText
+ * @param shiftModifierIsRequired
  */
 export const loadPage = (() => {
 	/**
@@ -1266,7 +1267,11 @@ textarea
 			container.appendChild(noteContainer);
 			const text = (noteInfo.getText ? await noteInfo.getText() : undefined) ?? noteInfo.text;
 			if (text !== undefined) {
-				note[isInput ? "value" : "textContent"] = text;
+				if (note instanceof HTMLInputElement) {
+					note.value = text;
+				} else {
+					note.textContent = text;
+				}
 			} else {
 				note.remove();
 			}

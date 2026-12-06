@@ -1,6 +1,7 @@
 {
 	"compilerOptions": {
-		"outDir": "dist",
+		"rootDir": "./src",
+		"outDir": "./dist",
 		"target": "ES2022",
 		"module": "ES2022",
 		"alwaysStrict": true,
@@ -17,6 +18,7 @@
 			"/dist/*": [ "./src/*" ],
 			"/lib/*": [ "./lib/*" ],
 		},
+		"types": [ "chrome", "firefox-webext-browser" ],
 	},
 	"include": [
 		"src/**/*",
